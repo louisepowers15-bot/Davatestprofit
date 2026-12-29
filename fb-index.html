@@ -548,7 +548,7 @@ function renderMatch(m) {
     ['Expected cards', bb.expected_cards != null ? Number(bb.expected_cards).toFixed(1) : 'No data']
   ].forEach(x => { html += '<div class="market-metric"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
   html += '</div>';
-  if (bb.suggested_scoreline || bb.scoreline) html += '<div class="scoreline-mini">Most likely scoreline (model estimate) · <strong>' + (bb.suggested_scoreline || bb.scoreline) + '</strong></div>';
+  if (bb.suggested_scoreline || bb.scoreline) html += '<div class="scoreline-mini">Most likely exact score (independent score model) · <strong>' + (bb.suggested_scoreline || bb.scoreline) + '</strong></div>';
   else html += '<div class="market-empty">Suggested score unavailable — insufficient historical goal data.</div>';
   [
     ['Goals & BTTS', ['Total goals','BTTS'], 'No supported goals/BTTS markets available.'],

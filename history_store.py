@@ -226,6 +226,41 @@ ALIASES = {
 
 
 
+# Canonical keys after the standard normalisation pipeline. Keep this at
+# module scope because norm() is called repeatedly across the full history.
+CANONICAL_ALIASES = {
+    # England: football-data.co.uk short names -> ESPN-style names
+    "hull": "hull city",
+    "cambridge": "cambridge united",
+    "leicester": "leicester city",
+    "ipswich": "ipswich town",
+    "newcastle": "newcastle united",
+    "norwich": "norwich city",
+    "birmingham": "birmingham city",
+    "cardiff": "cardiff city",
+    "swansea": "swansea city",
+    "stoke": "stoke city",
+    "rotherham": "rotherham united",
+    "preston": "preston north end",
+    "oxford": "oxford united",
+    "sheffield weds": "sheffield wednesday",
+    "brighton hove": "brighton and hove",
+    "brighton and hove": "brighton and hove",
+    "west bromwich": "west bromwich",
+    "wolverhampton": "wolverhampton",
+    # Other common provider spellings
+    "ath bilbao": "athletic bilbao",
+    "athletic club": "athletic bilbao",
+    "celta": "celta vigo",
+    "sp gijon": "sporting gijon",
+    "sp lisbon": "sporting cp",
+    "sporting lisbon": "sporting cp",
+    "paris": "paris fc",
+    "red star": "red star belgrade",
+    "deportivo": "deportivo la coruna",
+}
+
+
 
 def _strip_accents(s: str) -> str:
     repl = {
@@ -264,6 +299,11 @@ def norm(name: str) -> str:
         if not (len(toks) >= 3 and "rangers" in toks):
             s = " ".join(toks[:-1])
     s = ALIASES.get(s, s)
+    # Cross-provider canonical names. These are applied AFTER punctuation,
+    # accents and common suffixes have been normalised. football-data.co.uk
+    # commonly uses short names (e.g. Hull), while ESPN uses full names
+    # (e.g. Hull City). Without this second pass they become separate clubs.
+    s = CANONICAL_ALIASES.get(s, s)
     return s
 
 

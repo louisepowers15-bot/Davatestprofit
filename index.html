@@ -799,7 +799,7 @@ function renderMatch(m) {
   summaryItems.forEach(x => { html += '<div class="market-metric"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
   html += '</div>';
   if (bb.scoreline || bb.suggested_scoreline) {
-    html += '<div class="scoreline-box"><div class="lbl">Most likely scoreline (model estimate)</div><div class="val">' + (bb.scoreline || bb.suggested_scoreline) + '</div></div>';
+    html += '<div class="scoreline-box"><div class="lbl">Most likely exact score (independent score model)</div><div class="val">' + (bb.scoreline || bb.suggested_scoreline) + '</div></div>';
   } else {
     html += '<div class="market-empty">Suggested score unavailable — insufficient historical goal data.</div>';
   }
