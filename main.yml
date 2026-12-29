@@ -1,0 +1,162 @@
+name: Update football tips and results
+
+on:
+  schedule:
+    # Morning: fixtures + fixtures + tips today+tomorrow (always refresh forms) + upcoming cups
+    - cron: "0 7 * * *"
+    # Mid-morning: fixtures refresh only (tips untouched)
+    - cron: "0 11 * * *"
+    # Evening: results + settle + leaderboard + archive old JSON
+    - cron: "30 21 * * *"
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "tips | cards | results | both | force-tips"
+        required: true
+        default: both
+        type: choice
+        options:
+          - tips
+          - cards
+          - results
+          - both
+          - force-tips
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install requests
+          if [ -f requirements.txt ]; then pip install -r requirements.txt || true; fi
+          if [ -f football-bot/requirements.txt ]; then pip install -r football-bot/requirements.txt || true; fi
+
+      - name: Test prediction market models
+        run: |
+          python -m unittest -v test_market_models.py
+          python -m py_compile generate_tips.py market_models.py backtest_models.py
+
+      - name: Decide mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 11 * * *" ]; then
+            echo "mode=cards" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
+            echo "mode=tips" >> $GITHUB_OUTPUT
+          else
+            echo "mode=results" >> $GITHUB_OUTPUT
+          fi
+          echo "UTC: $(date -u)"
+          ls -la
+          test -f scrape_fixtures.py || test -f football-bot/scrape_fixtures.py || {
+            echo "ERROR: scrape_fixtures.py not found"
+            exit 1
+          }
+
+      - name: Use football-bot subfolder if present
+        id: dir
+        run: |
+          if [ -f football-bot/scrape_fixtures.py ]; then
+            echo "workdir=football-bot" >> $GITHUB_OUTPUT
+          else
+            echo "workdir=." >> $GITHUB_OUTPUT
+          fi
+
+      - name: Morning – fixtures + tips + upcoming cups
+        if: steps.mode.outputs.mode == 'tips' || steps.mode.outputs.mode == 'both'
+        working-directory: ${{ steps.dir.outputs.workdir }}
+        run: |
+          # Full football week of fixtures + tips (for Weekly tab)
+          python3 - <<'PY'
+          from datetime import date, timedelta
+          import subprocess, sys
+          # Only today + tomorrow (week-ahead tips go stale; forms need day-of history)
+          start = date.today()
+          for i, label in enumerate(("today", "tomorrow")):
+              d = (start + timedelta(days=i)).isoformat()
+              print("===", label, d, "===")
+              subprocess.call([sys.executable, "scrape_fixtures.py", "--date", d])
+              # Both days get full tips (tomorrow refreshes again when it becomes "today")
+              cmd = [sys.executable, "generate_tips.py", "--date", d, "--force"]
+              rc = subprocess.call(cmd)
+              print("generate_tips", d, "rc", rc)
+          PY
+          python scrape_upcoming_cups.py || true
+          test -f tips-$(date -u +%Y-%m-%d).json
+
+      - name: Force regenerate tips
+        if: steps.mode.outputs.mode == 'force-tips'
+        working-directory: ${{ steps.dir.outputs.workdir }}
+        run: |
+          python scrape_fixtures.py --date today
+          python generate_tips.py --date today --force
+          python scrape_fixtures.py --date tomorrow || true
+          python generate_tips.py --date tomorrow --force || true
+          python scrape_upcoming_cups.py || true
+
+      - name: Mid-morning – fixtures only
+        if: steps.mode.outputs.mode == 'cards'
+        working-directory: ${{ steps.dir.outputs.workdir }}
+        run: |
+          python3 - <<'PY'
+          from datetime import date, timedelta
+          import subprocess, sys
+          for i in range(0, 2):  # today + tomorrow only
+              d = (date.today() + timedelta(days=i)).isoformat()
+              print("fixtures", d)
+              subprocess.call([sys.executable, "scrape_fixtures.py", "--date", d])
+          PY
+
+      - name: Evening – results, settle, archive old JSON
+        if: steps.mode.outputs.mode == 'results' || steps.mode.outputs.mode == 'both'
+        working-directory: ${{ steps.dir.outputs.workdir }}
+        run: |
+          python scrape_results.py --date yesterday || true
+          python settle_tips.py --date yesterday || true
+          python scrape_results.py --date today || true
+          python settle_tips.py --date today || true
+          python history_store.py --rebuild || true
+          # Keep last 7 days of tips/fixtures/results/settled at root;
+          # older files move to history/archive/
+          python archive_old_json.py || true
+          test -f leaderboard.json
+          python - <<'PY'
+          import json, pathlib
+          lb = json.loads(pathlib.Path("leaderboard.json").read_text())
+          print("last_settled=", lb.get("last_settled"))
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add fixtures-*.json tips-*.json results-*.json settled-*.json \
+                  leaderboard.json upcoming-cups.json history/ \
+                  archive_old_json.py scrape_upcoming_cups.py 2>/dev/null || true
+          git add football-bot/fixtures-*.json football-bot/tips-*.json \
+                  football-bot/results-*.json football-bot/settled-*.json \
+                  football-bot/leaderboard.json football-bot/upcoming-cups.json \
+                  football-bot/history/ football-bot/archive_old_json.py \
+                  football-bot/scrape_upcoming_cups.py 2>/dev/null || true
+          # workflow file if updated at root
+          git add update-football.yml .github/workflows/update-football.yml 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No file changes"
+            exit 0
+          fi
+          git commit -m "Football auto-update $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main || git pull --rebase origin master || true
+          git push
