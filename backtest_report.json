@@ -1,0 +1,173 @@
+{
+  "method": "chronological; each fixture uses only history with date strictly before fixture date",
+  "history_matches": 17996,
+  "tested_matches": 191,
+  "skipped_insufficient_history": 9,
+  "one_x_two_top_pick_accuracy": {
+    "n": 191,
+    "accuracy": 0.4712
+  },
+  "markets": {
+    "BTTS | No": {
+      "n": 191,
+      "brier": 0.2538,
+      "log_loss": 0.7017,
+      "hit_rate_at_0_5": 0.5183,
+      "mean_probability": 0.4855,
+      "actual_rate": 0.4346
+    },
+    "BTTS | Yes": {
+      "n": 191,
+      "brier": 0.2538,
+      "log_loss": 0.7017,
+      "hit_rate_at_0_5": 0.5288,
+      "mean_probability": 0.5145,
+      "actual_rate": 0.5654
+    },
+    "Match result | Away win": {
+      "n": 191,
+      "brier": 0.1858,
+      "log_loss": 0.5539,
+      "hit_rate_at_0_5": 0.7435,
+      "mean_probability": 0.3136,
+      "actual_rate": 0.288
+    },
+    "Match result | Draw": {
+      "n": 191,
+      "brier": 0.2118,
+      "log_loss": 0.6209,
+      "hit_rate_at_0_5": 0.7068,
+      "mean_probability": 0.2465,
+      "actual_rate": 0.2932
+    },
+    "Match result | Home win": {
+      "n": 191,
+      "brier": 0.2332,
+      "log_loss": 0.6583,
+      "hit_rate_at_0_5": 0.6073,
+      "mean_probability": 0.4399,
+      "actual_rate": 0.4188
+    },
+    "Total cards | Over 2.5": {
+      "n": 170,
+      "brier": 0.1737,
+      "log_loss": 0.5276,
+      "hit_rate_at_0_5": 0.7647,
+      "mean_probability": 0.7815,
+      "actual_rate": 0.7941
+    },
+    "Total cards | Over 3.5": {
+      "n": 170,
+      "brier": 0.2321,
+      "log_loss": 0.6591,
+      "hit_rate_at_0_5": 0.6235,
+      "mean_probability": 0.612,
+      "actual_rate": 0.6235
+    },
+    "Total cards | Over 4.5": {
+      "n": 170,
+      "brier": 0.2648,
+      "log_loss": 0.7384,
+      "hit_rate_at_0_5": 0.5353,
+      "mean_probability": 0.4366,
+      "actual_rate": 0.4471
+    },
+    "Total cards | Over 5.5": {
+      "n": 170,
+      "brier": 0.1861,
+      "log_loss": 0.5635,
+      "hit_rate_at_0_5": 0.7353,
+      "mean_probability": 0.285,
+      "actual_rate": 0.2529
+    },
+    "Total cards | Under 4.5": {
+      "n": 170,
+      "brier": 0.2648,
+      "log_loss": 0.7384,
+      "hit_rate_at_0_5": 0.5353,
+      "mean_probability": 0.5634,
+      "actual_rate": 0.5529
+    },
+    "Total corners | Over 7.5": {
+      "n": 161,
+      "brier": 0.1803,
+      "log_loss": 0.5466,
+      "hit_rate_at_0_5": 0.7578,
+      "mean_probability": 0.7471,
+      "actual_rate": 0.764
+    },
+    "Total corners | Over 8.5": {
+      "n": 161,
+      "brier": 0.2238,
+      "log_loss": 0.6403,
+      "hit_rate_at_0_5": 0.6646,
+      "mean_probability": 0.6322,
+      "actual_rate": 0.6522
+    },
+    "Total corners | Over 9.5": {
+      "n": 161,
+      "brier": 0.2481,
+      "log_loss": 0.6899,
+      "hit_rate_at_0_5": 0.5776,
+      "mean_probability": 0.5095,
+      "actual_rate": 0.5714
+    },
+    "Total corners | Under 10.5": {
+      "n": 161,
+      "brier": 0.2416,
+      "log_loss": 0.6759,
+      "hit_rate_at_0_5": 0.5839,
+      "mean_probability": 0.6099,
+      "actual_rate": 0.5652
+    },
+    "Total goals | Over 1.5": {
+      "n": 191,
+      "brier": 0.1827,
+      "log_loss": 0.5532,
+      "hit_rate_at_0_5": 0.7749,
+      "mean_probability": 0.738,
+      "actual_rate": 0.7696
+    },
+    "Total goals | Over 2.5": {
+      "n": 191,
+      "brier": 0.2456,
+      "log_loss": 0.689,
+      "hit_rate_at_0_5": 0.5654,
+      "mean_probability": 0.5038,
+      "actual_rate": 0.5079
+    },
+    "Total goals | Under 2.5": {
+      "n": 191,
+      "brier": 0.2456,
+      "log_loss": 0.689,
+      "hit_rate_at_0_5": 0.5654,
+      "mean_probability": 0.4962,
+      "actual_rate": 0.4921
+    }
+  },
+  "builder_legs": {
+    "full": {
+      "n": 702,
+      "brier": 0.2021,
+      "log_loss": 0.596,
+      "hit_rate_at_0_5": 0.7051,
+      "mean_probability": 0.7469,
+      "actual_rate": 0.7051
+    },
+    "safer": {
+      "n": 538,
+      "brier": 0.1893,
+      "log_loss": 0.5702,
+      "hit_rate_at_0_5": 0.7454,
+      "mean_probability": 0.7895,
+      "actual_rate": 0.7454
+    }
+  },
+  "limitations": [
+    "This is a sampled retrospective evaluation, not a prospective live trial.",
+    "Same-day earlier fixtures are excluded to avoid leakage.",
+    "No reliable historical bookmaker prices, so ROI/value is not calculated.",
+    "Builder legs are evaluated individually; correlated combined-builder outcomes are not estimated.",
+    "Probability calibration is not established by hit rate alone."
+  ]
+}

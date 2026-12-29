@@ -1,0 +1,30 @@
+CHRONOLOGICAL BACKTEST SUMMARY
+History: 17,996 matches
+Tested: 191 sampled matches (skipped 9 with fewer than 30 prior league matches)
+
+MARKETS
+BTTS | No: n=191, Brier=0.2538, log-loss=0.7017, binary hit=51.8%, predicted=48.5%, actual=43.5%
+BTTS | Yes: n=191, Brier=0.2538, log-loss=0.7017, binary hit=52.9%, predicted=51.4%, actual=56.5%
+Match result | Away win: n=191, Brier=0.1858, log-loss=0.5539, predicted=31.4%, actual=28.8%
+Match result | Draw: n=191, Brier=0.2118, log-loss=0.6209, predicted=24.6%, actual=29.3%
+Match result | Home win: n=191, Brier=0.2332, log-loss=0.6583, predicted=44.0%, actual=41.9%
+Total cards | Over 2.5: n=170, Brier=0.1737, log-loss=0.5276, binary hit=76.5%, predicted=78.1%, actual=79.4%
+Total cards | Over 3.5: n=170, Brier=0.2321, log-loss=0.6591, binary hit=62.4%, predicted=61.2%, actual=62.4%
+Total cards | Over 4.5: n=170, Brier=0.2648, log-loss=0.7384, binary hit=53.5%, predicted=43.7%, actual=44.7%
+Total cards | Over 5.5: n=170, Brier=0.1861, log-loss=0.5635, binary hit=73.5%, predicted=28.5%, actual=25.3%
+Total cards | Under 4.5: n=170, Brier=0.2648, log-loss=0.7384, binary hit=53.5%, predicted=56.3%, actual=55.3%
+Total corners | Over 7.5: n=161, Brier=0.1803, log-loss=0.5466, binary hit=75.8%, predicted=74.7%, actual=76.4%
+Total corners | Over 8.5: n=161, Brier=0.2238, log-loss=0.6403, binary hit=66.5%, predicted=63.2%, actual=65.2%
+Total corners | Over 9.5: n=161, Brier=0.2481, log-loss=0.6899, binary hit=57.8%, predicted=50.9%, actual=57.1%
+Total corners | Under 10.5: n=161, Brier=0.2416, log-loss=0.6759, binary hit=58.4%, predicted=61.0%, actual=56.5%
+Total goals | Over 1.5: n=191, Brier=0.1827, log-loss=0.5532, binary hit=77.5%, predicted=73.8%, actual=77.0%
+Total goals | Over 2.5: n=191, Brier=0.2456, log-loss=0.6890, binary hit=56.5%, predicted=50.4%, actual=50.8%
+Total goals | Under 2.5: n=191, Brier=0.2456, log-loss=0.6890, binary hit=56.5%, predicted=49.6%, actual=49.2%
+
+1X2 top-pick accuracy: 47.1% across 191 matches
+
+BUILDER LEGS
+full: n=702, Brier=0.2021, log-loss=0.596, hit=0.7051
+safer: n=538, Brier=0.1893, log-loss=0.5702, hit=0.7454
+
+Limitations: sampled retrospective test; no dependable historical odds; individual builder legs only; no calibrated combined-builder probability.
