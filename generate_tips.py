@@ -1560,12 +1560,10 @@ def build_tips(d: date, fixtures: dict) -> dict:
                 "odds": dec.get(top_pick) if tippable else None,
                 "tippable": tippable,
             }
-            bb = bet_builder(match, factors, top_pick, dec, avg_conf, goals=goals or {}, hist_matches=hist_matches) if tippable else {
-                "legs": [],
-                "scoreline": None,
-                "safer_alternative": None,
-                "disclaimer": "No builder — match skipped as too tight for a tip.",
-            }
+            # Statistical markets are independent of the 1X2 consensus decision.
+            # Always calculate goals/corners/cards/scoreline when historical data permits,
+            # even when the MatchMind 1X2 bot elects to skip the fixture.
+            bb = bet_builder(match, factors, top_pick, dec, avg_conf, goals=goals or {}, hist_matches=hist_matches)
             stats = match_stats(match, factors)
             # GoalsRun needs stats (GF/GA) — run after match_stats, not before
             try:

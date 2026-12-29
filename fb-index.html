@@ -393,6 +393,21 @@
     }
     .scoreline-mini strong { color: var(--gold2); font-size: 0.95rem; }
 
+
+    .market-panel { margin-top:.8rem; padding:.75rem; border:1px solid var(--gold-dim); border-radius:10px; background:#0b0b0b; }
+    .market-panel > h3 { color:var(--gold2); font-size:1rem; margin-bottom:.65rem; }
+    .market-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:.45rem; margin-bottom:.65rem; }
+    .market-metric { background:#171717; border:1px solid #292929; border-radius:7px; padding:.5rem; display:flex; flex-direction:column; gap:.15rem; }
+    .market-metric span { color:var(--muted); font-size:.72rem; }
+    .market-metric b { color:var(--gold2); font-size:1rem; }
+    .market-group { margin:.65rem 0; padding:.55rem; background:#121212; border-radius:8px; }
+    .market-group h4 { color:var(--gold); font-size:.84rem; margin-bottom:.35rem; }
+    .market-lines { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:.3rem .7rem; }
+    .market-line { display:flex; justify-content:space-between; gap:.5rem; font-size:.82rem; padding:.2rem 0; border-bottom:1px solid #252525; }
+    .market-line b { color:#f0d060; white-space:nowrap; }
+    .market-empty { color:var(--muted); font-size:.76rem; padding:.35rem 0; }
+    .builder-subtitle { color:var(--gold2); font-weight:700; margin:.55rem 0 .25rem; font-size:.86rem; }
+
   </style>
 </head>
 <body>
@@ -519,38 +534,53 @@ function renderMatch(m) {
       "</p>";
   }
 
-  // Scoreline smaller UNDER bots
+  // Statistical market model and both builders, independent of the 1X2 consensus tip.
   const bb = m.bet_builder || {};
-  if (bb.suggested_scoreline || bb.scoreline) {
-    const sc = bb.suggested_scoreline || bb.scoreline;
-    html += '<div class="scoreline-mini">Suggested scoreline · <strong>' + sc + "</strong>";
-    if (bb.goals_note) html += '<div style="margin-top:0.2rem">' + bb.goals_note + "</div>";
-    html += "</div>";
-  }
-
-  // Compact builder under that
-  if (tippable && bb && (bb.legs || bb.items)) {
-    const legs = bb.legs || bb.items || [];
-    if (legs.length) {
-      html += '<div class="bet-builder" style="font-size:0.82rem;opacity:0.95">';
-      if (!bb.full_builder) html += '<div style="color:var(--gold-dim);font-size:0.72rem;margin-bottom:0.25rem">BET BUILDER</div>';
-      if (!bb.full_builder) legs.forEach(leg => {
-        const lab = typeof leg === "string" ? leg : ((leg.label || leg.market || "") + (leg.pick ? (": " + leg.pick) : ""));
-        if (lab) html += "<div>• " + lab + "</div>";
-      });
-      if (bb.full_builder || bb.safer_builder) {
-        [['Full builder', bb.full_builder], ['Safer builder', bb.safer_builder]].forEach(pair => {
-          const group = pair[1] || {}; const items = group.legs || [];
-          html += '<div style="margin-top:.4rem;font-weight:700">' + pair[0] + '</div>';
-          if (!items.length) html += '<div style="color:var(--muted)">No selections meet the data/confidence threshold.</div>';
-          items.forEach(leg => { html += '<div>• ' + leg.market + ': ' + leg.selection + ' · ' + leg.probability_pct + '%</div>'; });
-        });
-        const cov = bb.data_coverage || {};
-        html += '<div style="color:var(--muted);font-size:.72rem">Historical matches: ' + (cov.league_matches || 0) + ' · corners ' + (cov.corners_available ? 'available' : 'insufficient') + ' · cards ' + (cov.cards_available ? 'available' : 'insufficient') + (cov.league_fallback ? ' · cross-league fallback' : '') + '</div>';
-      }
-      html += "</div>";
+  const cov = bb.data_coverage || {};
+  const markets = bb.markets || [];
+  html += '<section class="market-panel"><h3>Match markets &amp; prediction</h3>';
+  html += '<div class="market-summary">';
+  [
+    ['Expected goals', bb.exp_goals != null ? Number(bb.exp_goals).toFixed(2) : '—'],
+    ['Home goals', bb.exp_home != null ? Number(bb.exp_home).toFixed(2) : '—'],
+    ['Away goals', bb.exp_away != null ? Number(bb.exp_away).toFixed(2) : '—'],
+    ['Expected corners', bb.expected_corners != null ? Number(bb.expected_corners).toFixed(1) : 'No data'],
+    ['Expected cards', bb.expected_cards != null ? Number(bb.expected_cards).toFixed(1) : 'No data']
+  ].forEach(x => { html += '<div class="market-metric"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
+  html += '</div>';
+  if (bb.suggested_scoreline || bb.scoreline) html += '<div class="scoreline-mini">Most likely scoreline (model estimate) · <strong>' + (bb.suggested_scoreline || bb.scoreline) + '</strong></div>';
+  else html += '<div class="market-empty">Suggested score unavailable — insufficient historical goal data.</div>';
+  [
+    ['Goals & BTTS', ['Total goals','BTTS'], 'No supported goals/BTTS markets available.'],
+    ['Corners', ['Total corners'], 'No reliable historical corner sample for both teams.'],
+    ['Cards', ['Total cards'], 'No reliable historical card sample for both teams.'],
+    ['Match result', ['Match result'], 'No supported result market available.']
+  ].forEach(group => {
+    const items = markets.filter(x => group[1].includes(x.market));
+    html += '<div class="market-group"><h4>' + group[0] + '</h4>';
+    if (!items.length) html += '<div class="market-empty">' + group[2] + '</div>';
+    else {
+      html += '<div class="market-lines">';
+      items.forEach(x => { html += '<div class="market-line"><span>' + x.selection + '</span><b>' + Number(x.probability_pct).toFixed(1) + '%</b></div>'; });
+      html += '</div>';
     }
-  }
+    html += '</div>';
+  });
+  html += '<div class="bet-builder"><h4>Bet builders</h4>';
+  [['Full builder', bb.full_builder], ['Safer builder', bb.safer_builder]].forEach(pair => {
+    const group = pair[1] || {}; const items = group.legs || [];
+    html += '<div class="builder-subtitle">' + pair[0] + (group.threshold_pct ? ' · ' + group.threshold_pct + '% minimum' : '') + '</div>';
+    if (!items.length) html += '<div class="market-empty">No selections meet this builder’s threshold and data requirements.</div>';
+    else {
+      html += '<ul>';
+      items.forEach(leg => { html += '<li><b>' + leg.market + ':</b> ' + leg.selection + ' · <b>' + Number(leg.probability_pct).toFixed(1) + '%</b><div style="color:var(--muted);font-size:.72rem">' + (leg.note || '') + '</div></li>'; });
+      html += '</ul>';
+    }
+  });
+  html += '<div style="color:var(--muted);font-size:.72rem">Historical coverage: ' + (cov.league_matches || 0) + ' matches · corners ' + (cov.corners_available ? 'available' : 'insufficient') + ' · cards ' + (cov.cards_available ? 'available' : 'insufficient') + (cov.league_fallback ? ' · cross-league fallback' : '') + '</div>';
+  if (bb.disclaimer || bb.note) html += '<div style="color:var(--muted);font-size:.72rem;margin-top:.25rem">' + (bb.disclaimer || bb.note) + '</div>';
+  html += '</div></section>';
+  if (!tippable) html += '<p style="color:var(--skip);font-size:.82rem;margin-top:.5rem">The 1X2 bots skipped this match; independent statistical markets are still shown where data supports them.</p>';
 
   html += "</div></div>";
   return html;

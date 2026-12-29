@@ -433,6 +433,21 @@
       color: #fcd34d;
     }
 
+
+    .market-panel { margin-top:.8rem; padding:.75rem; border:1px solid var(--gold-dim); border-radius:10px; background:#0b0b0b; }
+    .market-panel > h3 { color:var(--gold2); font-size:1rem; margin-bottom:.65rem; }
+    .market-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:.45rem; margin-bottom:.65rem; }
+    .market-metric { background:#171717; border:1px solid #292929; border-radius:7px; padding:.5rem; display:flex; flex-direction:column; gap:.15rem; }
+    .market-metric span { color:var(--muted); font-size:.72rem; }
+    .market-metric b { color:var(--gold2); font-size:1rem; }
+    .market-group { margin:.65rem 0; padding:.55rem; background:#121212; border-radius:8px; }
+    .market-group h4 { color:var(--gold); font-size:.84rem; margin-bottom:.35rem; }
+    .market-lines { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:.3rem .7rem; }
+    .market-line { display:flex; justify-content:space-between; gap:.5rem; font-size:.82rem; padding:.2rem 0; border-bottom:1px solid #252525; }
+    .market-line b { color:#f0d060; white-space:nowrap; }
+    .market-empty { color:var(--muted); font-size:.76rem; padding:.35rem 0; }
+    .builder-subtitle { color:var(--gold2); font-weight:700; margin:.55rem 0 .25rem; font-size:.86rem; }
+
   </style>
 </head>
 <body>
@@ -666,7 +681,7 @@ function renderMatch(m) {
     html += '<div class="stat-card"><h4>' + (s.name || side) + (isHome ? " (home)" : " (away)") + "</h4>";
     // Spec: L5 venue form+stats, L3 overall form+stats, season %, streaks
     html += '<div class="row"><span>' + (s.venue_form_label || (isHome ? "Last 5 home" : "Last 5 away")) + '</span><span>' +
-      (s.venue_form_last5 || "—") + " (" + (s.venue_form_record || "—") + ")</span></div>";
+      (s.venue_form_last5 && s.venue_form_last5 !== "—" ? s.venue_form_last5 + " (" + (s.venue_form_record || "—") + ")" : "No qualifying venue history") + "</span></div>";
     if (s.venue_l5_gf != null) {
       html += '<div class="row"><span>L5 scored / conc</span><span>' + s.venue_l5_gf + " / " + s.venue_l5_ga + "</span></div>";
       html += '<div class="row"><span>L5 clean sheets</span><span>' + (s.venue_l5_cs != null ? s.venue_l5_cs : "—") + "</span></div>";
@@ -767,36 +782,69 @@ function renderMatch(m) {
     });
     html += "</div>";
   }
-  if (tippable) {
-
-    const bb = m.bet_builder || {};
-    if (bb.scoreline) {
-      html += '<div class="scoreline-box"><div class="lbl">Suggested scoreline</div><div class="val">' + bb.scoreline + "</div></div>";
-    }
-    if (bb.full_builder || bb.safer_builder) {
-      html += '<div class="builder"><h4>Bet builders</h4>';
-      [['Full builder', bb.full_builder], ['Safer builder', bb.safer_builder]].forEach(pair => {
-        const group = pair[1] || {}; const items = group.legs || [];
-        html += '<div style="font-weight:700;margin:.4rem 0">' + pair[0] + (group.threshold_pct ? ' · ' + group.threshold_pct + '% threshold' : '') + '</div>';
-        if (!items.length) html += '<div style="color:var(--muted);font-size:.78rem">No selections meet the data/confidence threshold.</div>';
-        else { html += '<ul>'; items.forEach(leg => { html += '<li><b>' + leg.market + ':</b> ' + leg.selection + ' · <b>' + leg.probability_pct + '%</b><div style="color:var(--muted);font-size:.72rem">' + (leg.note || '') + '</div></li>'; }); html += '</ul>'; }
-      });
-      const cov = bb.data_coverage || {};
-      html += '<div class="disc">Data coverage: ' + (cov.league_matches || 0) + ' historical matches · corners ' + (cov.corners_available ? 'available' : 'insufficient') + ' · cards ' + (cov.cards_available ? 'available' : 'insufficient') + (cov.league_fallback ? ' · cross-league fallback' : '') + '</div>';
-      if (bb.disclaimer) html += '<div class="disc">' + bb.disclaimer + '</div>';
-      html += '</div>';
-    } else if (bb.legs && bb.legs.length) {
-      html += '<div class="builder"><h4>Bet builder</h4><ul>';
-      bb.legs.forEach(leg => { html += '<li><b>' + leg.market + ':</b> ' + leg.selection + (leg.note ? ' <span style="color:var(--muted)">(' + leg.note + ')</span>' : '') + '</li>'; });
-      html += '</ul>';
-      if ((bb.safer || bb.safer_alternative)) html += '<div style="color:var(--muted);font-size:.82rem">Safer: ' + (bb.safer || bb.safer_alternative) + '</div>';
-      if (bb.disclaimer) html += '<div class="disc">' + bb.disclaimer + '</div>';
-      html += '</div>';
-    }
-    /* bot tips: renderBotTipsPanel above */
+  // Independent statistical markets and both builders are shown even when the 1X2 bot skips.
+  const bb = m.bet_builder || {};
+  const cov = bb.data_coverage || {};
+  const markets = bb.markets || [];
+  html += '<section class="market-panel">';
+  html += '<h3>Match markets &amp; prediction</h3>';
+  html += '<div class="market-summary">';
+  const summaryItems = [
+    ['Expected goals', bb.exp_goals != null ? Number(bb.exp_goals).toFixed(2) : '—'],
+    ['Home goals', bb.exp_home != null ? Number(bb.exp_home).toFixed(2) : '—'],
+    ['Away goals', bb.exp_away != null ? Number(bb.exp_away).toFixed(2) : '—'],
+    ['Expected corners', bb.expected_corners != null ? Number(bb.expected_corners).toFixed(1) : 'No data'],
+    ['Expected cards', bb.expected_cards != null ? Number(bb.expected_cards).toFixed(1) : 'No data']
+  ];
+  summaryItems.forEach(x => { html += '<div class="market-metric"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
+  html += '</div>';
+  if (bb.scoreline || bb.suggested_scoreline) {
+    html += '<div class="scoreline-box"><div class="lbl">Most likely scoreline (model estimate)</div><div class="val">' + (bb.scoreline || bb.suggested_scoreline) + '</div></div>';
   } else {
-    html += '<p style="color:var(--skip);font-size:0.88rem">Bots are split or confidence is too low — no forced tip on this game.</p>';
+    html += '<div class="market-empty">Suggested score unavailable — insufficient historical goal data.</div>';
   }
+  const marketGroups = [
+    ['Goals & BTTS', ['Total goals','BTTS']],
+    ['Corners', ['Total corners']],
+    ['Cards', ['Total cards']],
+    ['Match result', ['Match result']]
+  ];
+  marketGroups.forEach(group => {
+    const items = markets.filter(x => group[1].includes(x.market));
+    html += '<div class="market-group"><h4>' + group[0] + '</h4>';
+    if (!items.length) {
+      const isCorner = group[0] === 'Corners';
+      const isCard = group[0] === 'Cards';
+      const reason = isCorner ? 'No reliable historical corner sample for both teams.' : isCard ? 'No reliable historical card sample for both teams.' : 'No supported selections available.';
+      html += '<div class="market-empty">' + reason + '</div>';
+    } else {
+      html += '<div class="market-lines">';
+      items.forEach(x => {
+        html += '<div class="market-line"><span>' + x.selection + '</span><b>' + Number(x.probability_pct).toFixed(1) + '%</b></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  html += '<div class="builder"><h4>Bet builders</h4>';
+  [['Full builder', bb.full_builder], ['Safer builder', bb.safer_builder]].forEach(pair => {
+    const group = pair[1] || {}; const items = group.legs || [];
+    html += '<div class="builder-subtitle">' + pair[0] + (group.threshold_pct ? ' · ' + group.threshold_pct + '% minimum' : '') + '</div>';
+    if (!items.length) html += '<div class="market-empty">No selections currently meet this builder’s threshold and data requirements.</div>';
+    else {
+      html += '<ul>';
+      items.forEach(leg => { html += '<li><b>' + leg.market + ':</b> ' + leg.selection + ' · <b>' + Number(leg.probability_pct).toFixed(1) + '%</b><div class="disc">' + (leg.note || '') + '</div></li>'; });
+      html += '</ul>';
+    }
+  });
+  html += '<div class="disc">Historical coverage: ' + (cov.league_matches || 0) + ' league matches used. Corners: ' + (cov.corners_available ? 'available' : 'insufficient') + ' (home sample ' + ((cov.corners_samples || {}).home_for || 0) + ', away sample ' + ((cov.corners_samples || {}).away_for || 0) + '). Cards: ' + (cov.cards_available ? 'available' : 'insufficient') + ' (home sample ' + ((cov.cards_samples || {}).home || 0) + ', away sample ' + ((cov.cards_samples || {}).away || 0) + ').' + (cov.league_fallback ? ' League-wide fallback used.' : '') + '</div>';
+  if (bb.disclaimer || bb.note) html += '<div class="disc">' + (bb.disclaimer || bb.note) + '</div>';
+  html += '</div></section>';
+
+  if (!tippable) {
+    html += '<p style="color:var(--skip);font-size:0.88rem">The 1X2 bot has skipped this match; the independent statistical markets above are still shown where data supports them.</p>';
+  }
+
 
   html += "</div></div>";
   return html;

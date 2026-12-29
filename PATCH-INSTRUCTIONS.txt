@@ -1,0 +1,14 @@
+MINIMAL MARKET PANEL FIX
+
+This patch contains only the files needed for the market-panel / bet-builder update. It does not contain or replace your historical JSON files, history/archive folder, fixtures, results, settled tips, or other accumulated data.
+
+From the root of your existing GitHub repository, upload and replace these paths, keeping the folder structure:
+- market_models.py (new file in repository root)
+- generate_tips.py (replace existing)
+- index.html (replace existing)
+- fb-index.html (replace existing)
+- .github/workflows/main.yml (replace existing workflow)
+
+Then commit to main. Run the GitHub Actions workflow that generates tips so the JSON outputs are regenerated. If you have customised main.yml (secrets, schedules, branch names), compare it before replacing; preserve your custom settings.
+
+Do not delete or re-upload your existing history/archive or daily JSON files.
