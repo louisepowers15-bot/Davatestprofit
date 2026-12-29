@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "generated_at": "2026-12-29T11:11:56.772054+00:00",
+  "generated_at": "2026-12-29T18:22:17.859213+00:00",
   "source": "espn_scoreboard",
   "leagues": [
     {
@@ -38,17 +38,17 @@
             "winner": false
           },
           "odds": {
-            "home": 4.7,
-            "draw": 3.6,
+            "home": 4.8,
+            "draw": 3.55,
             "away": 1.8,
             "raw": "LEE -125",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.05,
-            "over_2.5": 2.05,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.0,
+            "over_2.5": 2.0,
+            "under": 1.8,
+            "under_2.5": 1.8
           },
           "name": "Hull City vs Leeds United"
         },
@@ -81,10 +81,10 @@
             "winner": false
           },
           "odds": {
-            "home": 3.2,
+            "home": 3.3,
             "draw": 3.45,
-            "away": 2.25,
-            "raw": "BHA +125",
+            "away": 2.2,
+            "raw": "BHA +120",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -124,17 +124,17 @@
             "winner": false
           },
           "odds": {
-            "home": 5.0,
-            "draw": 4.3,
+            "home": 5.5,
+            "draw": 4.2,
             "away": 1.61,
             "raw": "MNC -165",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.59,
-            "over_2.5": 1.59,
-            "under": 2.4,
-            "under_2.5": 2.4
+            "over": 1.61,
+            "over_2.5": 1.61,
+            "under": 2.35,
+            "under_2.5": 2.35
           },
           "name": "Everton vs Manchester City"
         }
@@ -154,7 +154,7 @@
           "priority": 2,
           "kickoff": "18:00",
           "kickoff_iso": "2026-12-29T18:00Z",
-          "status": "pre",
+          "status": "in",
           "venue": "ST\u014dK Cae Ras",
           "home": {
             "name": "Wrexham",
@@ -175,17 +175,17 @@
             "winner": false
           },
           "odds": {
-            "home": 1.83,
-            "draw": 3.6,
-            "away": 4.6,
-            "raw": "WXM -120",
+            "home": 1.77,
+            "draw": 3.55,
+            "away": 4.9,
+            "raw": "WXM -130",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.05,
-            "over_2.5": 2.05,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.15,
+            "over_2.5": 2.15,
+            "under": 1.69,
+            "under_2.5": 1.69
           },
           "name": "Wrexham vs Blackburn Rovers"
         },
@@ -218,17 +218,17 @@
             "winner": false
           },
           "odds": {
-            "home": 3.15,
-            "draw": 3.4,
-            "away": 2.3,
-            "raw": "STK +130",
+            "home": 3.05,
+            "draw": 3.3,
+            "away": 2.4,
+            "raw": "STK +140",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.05,
-            "over_2.5": 2.05,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.1,
+            "over_2.5": 2.1,
+            "under": 1.74,
+            "under_2.5": 1.74
           },
           "name": "Bristol City vs Stoke City"
         },
@@ -261,17 +261,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.25,
-            "draw": 3.4,
-            "away": 3.2,
-            "raw": "BUR +125",
+            "home": 2.4,
+            "draw": 3.35,
+            "away": 3.0,
+            "raw": "BUR +140",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.91,
-            "over_2.5": 1.91,
-            "under": 1.87,
-            "under_2.5": 1.87
+            "over": 1.95,
+            "over_2.5": 1.95,
+            "under": 1.83,
+            "under_2.5": 1.83
           },
           "name": "Burnley vs Lincoln City"
         },
@@ -304,17 +304,17 @@
             "winner": false
           },
           "odds": {
-            "home": 3.3,
+            "home": 3.4,
             "draw": 3.35,
-            "away": 2.25,
-            "raw": "SHU +125",
+            "away": 2.2,
+            "raw": "SHU +120",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.0,
-            "over_2.5": 2.0,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.05,
+            "over_2.5": 2.05,
+            "under": 1.74,
+            "under_2.5": 1.74
           },
           "name": "Derby County vs Sheffield United"
         },
@@ -347,15 +347,15 @@
             "winner": false
           },
           "odds": {
-            "home": 1.4,
-            "draw": 5.25,
-            "away": 7.0,
-            "raw": "MID -250",
+            "home": 1.43,
+            "draw": 5.0,
+            "away": 6.5,
+            "raw": "MID -230",
             "source": "espn-summary",
             "ou_line": 3.5,
             "over_under": 3.5,
-            "over": 2.2,
-            "under": 1.67
+            "over": 2.15,
+            "under": 1.69
           },
           "name": "Middlesbrough vs Bolton Wanderers"
         },
@@ -390,15 +390,15 @@
           "odds": {
             "home": 1.87,
             "draw": 3.55,
-            "away": 4.2,
+            "away": 4.3,
             "raw": "MIL -115",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.05,
-            "over_2.5": 2.05,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.1,
+            "over_2.5": 2.1,
+            "under": 1.74,
+            "under_2.5": 1.74
           },
           "name": "Millwall vs Portsmouth"
         },
@@ -431,17 +431,17 @@
             "winner": false
           },
           "odds": {
-            "home": 1.56,
-            "draw": 4.5,
-            "away": 5.5,
-            "raw": "NOR -180",
+            "home": 1.54,
+            "draw": 4.4,
+            "away": 5.75,
+            "raw": "NOR -185",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.62,
-            "over_2.5": 1.62,
-            "under": 2.25,
-            "under_2.5": 2.25
+            "over": 1.65,
+            "over_2.5": 1.65,
+            "under": 2.2,
+            "under_2.5": 2.2
           },
           "name": "Norwich City vs Charlton Athletic"
         },
@@ -475,8 +475,8 @@
           },
           "odds": {
             "home": 2.0,
-            "draw": 3.8,
-            "away": 3.5,
+            "draw": 3.75,
+            "away": 3.55,
             "raw": "SWA +100",
             "source": "espn-summary",
             "ou_line": 2.5,
@@ -517,17 +517,17 @@
             "winner": false
           },
           "odds": {
-            "home": 5.0,
-            "draw": 4.2,
-            "away": 1.65,
-            "raw": "WOL -155",
+            "home": 4.6,
+            "draw": 4.0,
+            "away": 1.74,
+            "raw": "WOL -135",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.67,
-            "over_2.5": 1.67,
-            "under": 2.2,
-            "under_2.5": 2.2
+            "over": 1.74,
+            "over_2.5": 1.74,
+            "under": 2.05,
+            "under_2.5": 2.05
           },
           "name": "Watford vs Wolverhampton Wanderers"
         },
@@ -560,17 +560,17 @@
             "winner": false
           },
           "odds": {
-            "home": 1.45,
-            "draw": 4.7,
-            "away": 7.0,
-            "raw": "WBA -220",
+            "home": 1.41,
+            "draw": 5.0,
+            "away": 7.5,
+            "raw": "WBA -245",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.69,
-            "over_2.5": 1.69,
-            "under": 2.15,
-            "under_2.5": 2.15
+            "over": 1.65,
+            "over_2.5": 1.65,
+            "under": 2.2,
+            "under_2.5": 2.2
           },
           "name": "West Bromwich Albion vs Preston North End"
         },
@@ -603,10 +603,10 @@
             "winner": false
           },
           "odds": {
-            "home": 1.91,
-            "draw": 4.3,
-            "away": 3.4,
-            "raw": "BIR -110",
+            "home": 2.05,
+            "draw": 4.1,
+            "away": 3.2,
+            "raw": "BIR +105",
             "source": "espn-summary",
             "ou_line": 3.5,
             "over_under": 3.5,
@@ -645,16 +645,16 @@
           },
           "odds": {
             "home": 2.55,
-            "draw": 3.8,
-            "away": 2.55,
+            "draw": 3.65,
+            "away": 2.65,
             "raw": "SOU +155",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.59,
-            "over_2.5": 1.59,
-            "under": 2.35,
-            "under_2.5": 2.35
+            "over": 1.65,
+            "over_2.5": 1.65,
+            "under": 2.25,
+            "under_2.5": 2.25
           },
           "name": "Southampton vs West Ham United"
         }
@@ -695,15 +695,15 @@
             "winner": false
           },
           "odds": {
-            "home": 5.75,
-            "draw": 4.9,
-            "away": 1.47,
-            "raw": "LTN -215",
+            "home": 6.0,
+            "draw": 5.0,
+            "away": 1.43,
+            "raw": "LTN -230",
             "source": "espn-summary",
             "ou_line": 3.5,
             "over_under": 3.5,
-            "over": 2.3,
-            "under": 1.59
+            "over": 2.25,
+            "under": 1.61
           },
           "name": "AFC Wimbledon vs Luton Town"
         },
@@ -736,17 +736,15 @@
             "winner": false
           },
           "odds": {
-            "home": 1.67,
-            "draw": 4.3,
-            "away": 4.5,
-            "raw": "BAR -150",
+            "home": 1.61,
+            "draw": 4.5,
+            "away": 4.7,
+            "raw": "BAR -165",
             "source": "espn-summary",
-            "ou_line": 2.5,
-            "over_under": 2.5,
-            "over": 1.56,
-            "over_2.5": 1.56,
-            "under": 2.35,
-            "under_2.5": 2.35
+            "ou_line": 3.5,
+            "over_under": 3.5,
+            "over": 2.2,
+            "under": 1.62
           },
           "name": "Barnsley vs Burton Albion"
         },
@@ -779,17 +777,17 @@
             "winner": false
           },
           "odds": {
-            "home": 3.75,
-            "draw": 3.6,
-            "away": 1.95,
-            "raw": "BRA -105",
+            "home": 3.9,
+            "draw": 3.65,
+            "away": 1.91,
+            "raw": "BRA -110",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.83,
-            "over_2.5": 1.83,
-            "under": 1.91,
-            "under_2.5": 1.91
+            "over": 1.87,
+            "over_2.5": 1.87,
+            "under": 1.87,
+            "under_2.5": 1.87
           },
           "name": "Blackpool vs Bradford City"
         },
@@ -822,17 +820,17 @@
             "winner": false
           },
           "odds": {
-            "home": 4.7,
+            "home": 4.8,
             "draw": 4.1,
-            "away": 1.67,
-            "raw": "OXF -150",
+            "away": 1.65,
+            "raw": "OXF -155",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.69,
-            "over_2.5": 1.69,
-            "under": 2.1,
-            "under_2.5": 2.1
+            "over": 1.67,
+            "over_2.5": 1.67,
+            "under": 2.15,
+            "under_2.5": 2.15
           },
           "name": "Bromley vs Oxford United"
         },
@@ -865,17 +863,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.05,
-            "draw": 3.4,
-            "away": 3.55,
-            "raw": "CAM +105",
+            "home": 2.1,
+            "draw": 3.35,
+            "away": 3.5,
+            "raw": "CAM +110",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.95,
-            "over_2.5": 1.95,
-            "under": 1.77,
-            "under_2.5": 1.77
+            "over": 2.0,
+            "over_2.5": 2.0,
+            "under": 1.74,
+            "under_2.5": 1.74
           },
           "name": "Cambridge United vs Doncaster Rovers"
         },
@@ -908,10 +906,10 @@
             "winner": false
           },
           "odds": {
-            "home": 4.0,
+            "home": 3.85,
             "draw": 4.0,
-            "away": 1.8,
-            "raw": "LEI -125",
+            "away": 1.83,
+            "raw": "LEI -120",
             "source": "espn-summary",
             "ou_line": 3.5,
             "over_under": 3.5,
@@ -949,17 +947,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.4,
+            "home": 2.5,
             "draw": 3.6,
-            "away": 2.7,
-            "raw": "PLY +140",
+            "away": 2.65,
+            "raw": "PLY +150",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.65,
-            "over_2.5": 1.65,
-            "under": 2.15,
-            "under_2.5": 2.15
+            "over": 1.62,
+            "over_2.5": 1.62,
+            "under": 2.2,
+            "under_2.5": 2.2
           },
           "name": "Plymouth Argyle vs Milton Keynes Dons"
         },
@@ -992,10 +990,10 @@
             "winner": false
           },
           "odds": {
-            "home": 2.3,
-            "draw": 3.7,
-            "away": 2.8,
-            "raw": "SHW +130",
+            "home": 2.35,
+            "draw": 3.65,
+            "away": 2.75,
+            "raw": "SHW +135",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -1042,10 +1040,10 @@
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.71,
-            "over_2.5": 1.71,
-            "under": 2.05,
-            "under_2.5": 2.05
+            "over": 1.69,
+            "over_2.5": 1.69,
+            "under": 2.1,
+            "under_2.5": 2.1
           },
           "name": "Stockport County vs Huddersfield Town"
         },
@@ -1078,17 +1076,17 @@
             "winner": false
           },
           "odds": {
-            "home": 3.0,
-            "draw": 3.4,
-            "away": 2.35,
-            "raw": "NCO +135",
+            "home": 2.95,
+            "draw": 3.25,
+            "away": 2.4,
+            "raw": "NCO +140",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.0,
-            "over_2.5": 2.0,
-            "under": 1.74,
-            "under_2.5": 1.74
+            "over": 2.15,
+            "over_2.5": 2.15,
+            "under": 1.65,
+            "under_2.5": 1.65
           },
           "name": "Wigan Athletic vs Notts County"
         },
@@ -1121,10 +1119,10 @@
             "winner": false
           },
           "odds": {
-            "home": 1.83,
+            "home": 1.8,
             "draw": 3.65,
-            "away": 4.2,
-            "raw": "WYC -120",
+            "away": 4.3,
+            "raw": "WYC -125",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -1164,17 +1162,17 @@
             "winner": false
           },
           "odds": {
-            "home": 1.54,
-            "draw": 4.4,
-            "away": 5.5,
-            "raw": "REA -185",
+            "home": 1.5,
+            "draw": 4.5,
+            "away": 5.75,
+            "raw": "REA -200",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.57,
-            "over_2.5": 1.57,
-            "under": 2.3,
-            "under_2.5": 2.3
+            "over": 1.59,
+            "over_2.5": 1.59,
+            "under": 2.25,
+            "under_2.5": 2.25
           },
           "name": "Reading vs Peterborough United"
         }
@@ -1215,17 +1213,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.0,
+            "home": 1.95,
             "draw": 3.55,
-            "away": 3.6,
-            "raw": "ACC +100",
+            "away": 3.75,
+            "raw": "ACC -105",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.91,
-            "over_2.5": 1.91,
-            "under": 1.83,
-            "under_2.5": 1.83
+            "over": 1.87,
+            "over_2.5": 1.87,
+            "under": 1.87,
+            "under_2.5": 1.87
           },
           "name": "Accrington Stanley vs Rotherham United"
         },
@@ -1259,16 +1257,16 @@
           },
           "odds": {
             "home": 2.0,
-            "draw": 3.55,
+            "draw": 3.5,
             "away": 3.65,
             "raw": "COL +100",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.83,
-            "over_2.5": 1.83,
-            "under": 1.87,
-            "under_2.5": 1.87
+            "over": 1.87,
+            "over_2.5": 1.87,
+            "under": 1.83,
+            "under_2.5": 1.83
           },
           "name": "Colchester United vs Crawley Town"
         },
@@ -1392,12 +1390,10 @@
             "away": 4.2,
             "raw": "GRI -135",
             "source": "espn-summary",
-            "ou_line": 2.5,
-            "over_under": 2.5,
-            "over": 1.59,
-            "over_2.5": 1.59,
-            "under": 2.3,
-            "under_2.5": 2.3
+            "ou_line": 3.5,
+            "over_under": 3.5,
+            "over": 2.35,
+            "under": 1.54
           },
           "name": "Grimsby Town vs Oldham Athletic"
         },
@@ -1430,10 +1426,10 @@
             "winner": false
           },
           "odds": {
-            "home": 1.95,
+            "home": 1.91,
             "draw": 3.55,
             "away": 3.85,
-            "raw": "NEW -105",
+            "raw": "NEW -110",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -1473,10 +1469,10 @@
             "winner": false
           },
           "odds": {
-            "home": 2.0,
-            "draw": 3.55,
-            "away": 3.6,
-            "raw": "NHT +100",
+            "home": 2.05,
+            "draw": 3.5,
+            "away": 3.55,
+            "raw": "NHT +105",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -1517,7 +1513,7 @@
           },
           "odds": {
             "home": 1.83,
-            "draw": 3.65,
+            "draw": 3.55,
             "away": 4.3,
             "raw": "PTV -120",
             "source": "espn-summary",
@@ -1602,17 +1598,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.65,
-            "draw": 3.2,
-            "away": 2.75,
-            "raw": "SWI +165",
+            "home": 2.6,
+            "draw": 3.15,
+            "away": 2.8,
+            "raw": "SWI +160",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.0,
-            "over_2.5": 2.0,
-            "under": 1.74,
-            "under_2.5": 1.74
+            "over": 2.05,
+            "over_2.5": 2.05,
+            "under": 1.71,
+            "under_2.5": 1.71
           },
           "name": "Swindon Town vs Exeter City"
         },
@@ -1645,10 +1641,10 @@
             "winner": false
           },
           "odds": {
-            "home": 2.5,
+            "home": 2.55,
             "draw": 3.8,
-            "away": 2.5,
-            "raw": "WAL +150",
+            "away": 2.45,
+            "raw": "CHES +145",
             "source": "espn-summary",
             "ou_line": 3.5,
             "over_under": 3.5,
@@ -1686,17 +1682,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.05,
-            "draw": 3.7,
+            "home": 2.1,
+            "draw": 3.75,
             "away": 3.25,
-            "raw": "YORK +105",
+            "raw": "YORK +110",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.57,
-            "over_2.5": 1.57,
-            "under": 2.35,
-            "under_2.5": 2.35
+            "over": 1.59,
+            "over_2.5": 1.59,
+            "under": 2.3,
+            "under_2.5": 2.3
           },
           "name": "York City vs Fleetwood Town"
         }
@@ -1739,7 +1735,7 @@
           "odds": {
             "home": 1.67,
             "draw": 4.4,
-            "away": 3.9,
+            "away": 3.95,
             "raw": "FGR -150",
             "source": "espn-summary",
             "ou_line": 3.5,
@@ -1778,10 +1774,10 @@
             "winner": false
           },
           "odds": {
-            "home": 3.9,
-            "draw": 3.65,
-            "away": 1.8,
-            "raw": "HAR -125",
+            "home": 3.6,
+            "draw": 3.6,
+            "away": 1.91,
+            "raw": "HAR -110",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
@@ -1821,15 +1817,15 @@
             "winner": false
           },
           "odds": {
-            "home": 1.74,
+            "home": 1.77,
             "draw": 3.95,
-            "away": 3.95,
-            "raw": "WEA -135",
+            "away": 3.85,
+            "raw": "WEA -130",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 1.61,
-            "over_2.5": 1.61,
+            "over": 1.62,
+            "over_2.5": 1.62,
             "under": 2.2,
             "under_2.5": 2.2
           },
@@ -1872,17 +1868,17 @@
             "winner": false
           },
           "odds": {
-            "home": 2.85,
-            "draw": 3.2,
-            "away": 2.55,
-            "raw": "FCF +155",
+            "home": 3.0,
+            "draw": 3.15,
+            "away": 2.45,
+            "raw": "FCF +145",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
-            "over": 2.1,
-            "over_2.5": 2.1,
-            "under": 1.69,
-            "under_2.5": 1.69
+            "over": 2.15,
+            "over_2.5": 2.15,
+            "under": 1.67,
+            "under_2.5": 1.67
           },
           "name": "Casa Pia vs FC Famalicao"
         },
@@ -1915,10 +1911,10 @@
             "winner": false
           },
           "odds": {
-            "home": 1.67,
-            "draw": 4.0,
-            "away": 4.8,
-            "raw": "SLB -150",
+            "home": 1.69,
+            "draw": 3.95,
+            "away": 4.7,
+            "raw": "SLB -145",
             "source": "espn-summary",
             "ou_line": 2.5,
             "over_under": 2.5,
