@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 try:
@@ -27,11 +28,16 @@ GOALSGURU_FROM = date(2026, 12, 9)
 LEADERBOARD_FROM = date(2026, 12, 9)  # reset: MatchMind era
 
 
+def uk_today() -> date:
+    """Use the site's UK calendar date, not the GitHub runner's UTC date."""
+    return datetime.now(ZoneInfo("Europe/London")).date()
+
+
 def parse_date(arg: str) -> date:
     if arg.lower() == "today":
-        return date.today()
+        return uk_today()
     if arg.lower() == "yesterday":
-        return date.today() - timedelta(days=1)
+        return uk_today() - timedelta(days=1)
     return datetime.strptime(arg, "%Y-%m-%d").date()
 
 
@@ -297,92 +303,133 @@ def update_history():
         print(f"history update failed: {e}")
 
 
-def rebuild_leaderboard() -> dict:
+
+def build_performance_summary(report_date: date) -> dict:
+    """Aggregate settled tip records without altering any historical source files."""
+    by_day = {}
+    candidates = list(ROOT.glob("settled-*.json")) + list((ROOT / "history" / "archive").glob("settled-*.json"))
+    # Prefer the live root copy if a date exists in both places.
+    for path in candidates:
+        payload = load_json(path) or {}
+        day = str(payload.get("date") or path.stem.replace("settled-", ""))
+        if day not in by_day or path.parent == ROOT:
+            by_day[day] = payload
+
+    start = report_date - timedelta(days=29)
+    periods = {"all_time": [], "last_30_days": []}
+    for day_text, payload in by_day.items():
+        try:
+            day = date.fromisoformat(day_text)
+        except ValueError:
+            continue
+        if day > report_date:
+            continue
+        rows = payload.get("tips") or []
+        periods["all_time"].extend((day, row) for row in rows)
+        if start <= day <= report_date:
+            periods["last_30_days"].extend((day, row) for row in rows)
+
+    def stats(items):
+        n = wins = odds_n = 0
+        stake = returns = odds_sum = 0.0
+        for _, row in items:
+            # Only rows explicitly settled with a boolean outcome are counted.
+            if not isinstance(row.get("won"), bool):
+                continue
+            n += 1
+            wins += int(row["won"])
+            stake += 1.0
+            try:
+                ret = float(row.get("return") or 0.0)
+            except (TypeError, ValueError):
+                ret = 0.0
+            returns += ret
+            try:
+                odds = float(row.get("odds") or 0.0)
+                if odds >= 1.01:
+                    odds_sum += odds
+                    odds_n += 1
+            except (TypeError, ValueError):
+                pass
+        pnl = returns - stake
+        return {
+            "tips": n, "wins": wins, "losses": n - wins,
+            "win_pct": round(100 * wins / n, 1) if n else 0.0,
+            "stake_units": round(stake, 2), "returns_units": round(returns, 2),
+            "pnl_units": round(pnl, 2), "roi_pct": round(100 * pnl / stake, 1) if stake else 0.0,
+            "avg_odds": round(odds_sum / odds_n, 2) if odds_n else None,
+            "odds_coverage_pct": round(100 * odds_n / n, 1) if n else 0.0,
+        }
+
+    output = {"as_of": report_date.isoformat(), "stake_unit": 1.0, "periods": {}, "by_market": {}, "by_competition": {},
+              "limitations": ["£1 level-stake accounting from stored settled rows.",
+                              "Only odds saved with each settled pick are included; historical odds may be estimated by the source workflow.",
+                              "Closing odds, bookmaker identity, calibrated probability scores and complete Bet Builder ticket outcomes are not yet captured."]}
+    for period, items in periods.items():
+        output["periods"][period] = stats(items)
+
+    all_items = periods["all_time"]
+    for field, key in (("by_market", "kind"), ("by_competition", "league")):
+        groups = {}
+        for item in all_items:
+            row = item[1]
+            label = str(row.get(key) or "Unknown")
+            groups.setdefault(label, []).append(item)
+        output[field] = {label: stats(items) for label, items in sorted(groups.items())}
+    return output
+
+def rebuild_leaderboard(report_date: date | None = None) -> dict:
+    """Publish only the requested day's settled picks; preserve all raw history files."""
+    target = report_date or (uk_today() - timedelta(days=1))
     empty = lambda: {
         "tips": 0, "wins": 0, "stake": 0.0, "returns": 0.0,
         "odds_sum": 0.0, "win_pct": 0.0, "roi": 0.0, "avg_odds": 0.0, "pnl": 0.0,
     }
     bots = {b: empty() for b in BOTS}
     hot_pick = empty()
-    last = None
-    # per-bot tip history (newest first), for click-through UI
     history = {b: [] for b in BOTS}
     history["HotPick"] = []
+    path = ROOT / f"settled-{target.isoformat()}.json"
+    data = load_json(path) or {}
+    last = data.get("date") if data else None
 
-    reset_from = None
-    try:
-        existing_lb = json.loads((ROOT / "leaderboard.json").read_text(encoding="utf-8"))
-        if existing_lb.get("reset_from"):
-            reset_from = existing_lb["reset_from"]
-    except Exception:
-        pass
-
-    for path in sorted(ROOT.glob("settled-*.json")):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
+    for b, st_b in (data.get("bots") or {}).items():
+        if b not in bots or b == "GoalsGuru":
             continue
-        day = data.get("date") or path.stem.replace("settled-", "")
-        try:
-            day_d = datetime.strptime(str(day)[:10], "%Y-%m-%d").date()
-            rf = reset_from or LEADERBOARD_FROM.isoformat()
-            if day_d < datetime.strptime(str(rf)[:10], "%Y-%m-%d").date():
-                continue
-        except Exception:
-            pass
-        last = day
-        for b, st_b in (data.get("bots") or {}).items():
-            if b not in bots:
-                continue  # dropped bots ignored
-            if b == "GoalsGuru":
-                continue  # rebuilt only from value tip rows below (from GOALSGURU_FROM)
-            bots[b]["tips"] += int(st_b.get("tips") or 0)
-            bots[b]["wins"] += int(st_b.get("wins") or 0)
-            bots[b]["stake"] += float(st_b.get("stake") or 0)
-            bots[b]["returns"] += float(st_b.get("returns") or 0)
-            bots[b]["odds_sum"] += float(st_b.get("odds_sum") or 0)
-        c = data.get("hot_pick") or data.get("consensus") or {}
-        hot_pick["tips"] += int(c.get("tips") or 0)
-        hot_pick["wins"] += int(c.get("wins") or 0)
-        hot_pick["stake"] += float(c.get("stake") or 0)
-        hot_pick["returns"] += float(c.get("returns") or 0)
+        for key in ("tips", "wins", "stake", "returns", "odds_sum"):
+            bots[b][key] += float(st_b.get(key) or 0) if key in ("stake", "returns", "odds_sum") else int(st_b.get(key) or 0)
 
-        for row in data.get("tips") or []:
-            bot = row.get("bot") or ""
-            # GoalsGuru: value 1X2 only, from GOALSGURU_FROM onwards (legacy Over 2.5 wiped)
-            if bot == "GoalsGuru":
-                try:
-                    day_d = datetime.strptime(str(day)[:10], "%Y-%m-%d").date()
-                except Exception:
-                    continue
-                if day_d < GOALSGURU_FROM:
-                    continue
-                if row.get("kind") not in ("value",):
-                    # only explicit value tips — not legacy goals / unlabeled rows
-                    continue
-            entry = {
-                "date": day,
-                "match": row.get("match") or "",
-                "league": row.get("league") or "",
-                "pick": row.get("pick_label") or row.get("pick") or "",
-                "odds": row.get("odds"),
-                "conf": row.get("conf"),
-                "outcome": row.get("outcome"),
-                "ft": row.get("ft") or "",
-                "won": bool(row.get("won")),
-                "pnl": round(float(row.get("return") or 0) - 1.0, 2) if row.get("won") else -1.0,
-            }
-            if bot == "HotPick":
-                history.setdefault("HotPick", []).append(entry)
-            elif bot in history:
-                history[bot].append(entry)
-            if bot == "GoalsGuru" and bot in bots:
-                bots[bot]["tips"] += 1
-                bots[bot]["stake"] += 1.0
-                bots[bot]["returns"] += float(row.get("return") or 0)
-                bots[bot]["odds_sum"] += float(row.get("odds") or 0)
-                if row.get("won"):
-                    bots[bot]["wins"] += 1
+    c = data.get("hot_pick") or {}
+    for key in ("tips", "wins", "stake", "returns"):
+        hot_pick[key] += float(c.get(key) or 0) if key in ("stake", "returns") else int(c.get(key) or 0)
+
+    for row in data.get("tips") or []:
+        bot = row.get("bot") or ""
+        if bot == "GoalsGuru":
+            if row.get("kind") != "value":
+                continue
+        elif bot not in history:
+            continue
+        entry = {
+            "date": data.get("date") or target.isoformat(),
+            "match": row.get("match") or "",
+            "league": row.get("league") or "",
+            "pick": row.get("pick_label") or row.get("pick") or "",
+            "odds": row.get("odds"),
+            "conf": row.get("conf"),
+            "outcome": row.get("outcome"),
+            "ft": row.get("ft") or "",
+            "won": bool(row.get("won")),
+            "pnl": round(float(row.get("return") or 0) - 1.0, 2) if row.get("won") else -1.0,
+        }
+        history[bot].append(entry)
+        if bot == "GoalsGuru":
+            bots[bot]["tips"] += 1
+            bots[bot]["stake"] += 1.0
+            bots[bot]["returns"] += float(row.get("return") or 0)
+            bots[bot]["odds_sum"] += float(row.get("odds") or 0)
+            if row.get("won"):
+                bots[bot]["wins"] += 1
 
     def finalise(st):
         tips = st["tips"]
@@ -394,37 +441,33 @@ def rebuild_leaderboard() -> dict:
         st["avg_odds"] = round(st["odds_sum"] / tips, 2) if tips else 0.0
         return st
 
-    for b in list(bots.keys()):
+    for b in list(bots):
         bots[b] = finalise(bots[b])
     hot_pick = finalise(hot_pick)
-
-    # newest first, keep last 40 per bot
-    for b in history:
-        history[b] = list(reversed(history[b]))[:40]
-    if "HotPick" in history:
-        history["HotPick"] = list(reversed(history["HotPick"]))[:40]
-
     ranked = sorted(bots.items(), key=lambda x: (x[1]["roi"], x[1]["pnl"]), reverse=True)
-    best_roi = ranked[0][0] if ranked else None
-    ranked_sr = sorted(bots.items(), key=lambda x: (x[1]["win_pct"], x[1]["tips"]), reverse=True)
+    active = [item for item in ranked if item[1]["tips"] > 0]
+    ranked_sr = sorted(active, key=lambda x: (x[1]["win_pct"], x[1]["tips"]), reverse=True)
+    best_roi = active[0][0] if active else None
     best_sr = ranked_sr[0][0] if ranked_sr else None
 
     out = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "report_date": target.isoformat(),
+        "window": "yesterday_only",
         "last_settled": last,
-        "reset_from": (reset_from or (LEADERBOARD_FROM.isoformat() if "LEADERBOARD_FROM" in dir() else None)),
+        "reset_from": target.isoformat(),
         "stake_unit": 1.0,
         "bots": bots,
         "hot_pick": hot_pick,
         "best_roi": best_roi,
         "best_strike": best_sr,
         "history": history,
-        "note": "Win tips £1 stake · click a bot for recent settled tips",
+        "performance": build_performance_summary(target),
+        "note": f"Yesterday only ({target.isoformat()}) · settled picks · £1 level stakes",
     }
-    path = ROOT / "leaderboard.json"
-    path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"Leaderboard updated last_settled={last}")
-    for b, st in ranked[:6]:
+    (ROOT / "leaderboard.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    print(f"Leaderboard updated for yesterday only: {target.isoformat()} (settled={len(data.get('tips') or [])})")
+    for b, st in ranked:
         print(f"  {b}: tips={st['tips']} win%={st['win_pct']} ROI={st['roi']}%")
     return out
 
@@ -434,11 +477,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default="yesterday")
     ap.add_argument("--rebuild-only", action="store_true")
+    ap.add_argument("--leaderboard-date", default="yesterday", help="date to show in the daily leaderboard")
     args = ap.parse_args()
     if not args.rebuild_only:
         settle_day(parse_date(args.date))
     update_history()
-    rebuild_leaderboard()
+    rebuild_leaderboard(parse_date(args.leaderboard_date))
 
 
 if __name__ == "__main__":

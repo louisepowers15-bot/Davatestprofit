@@ -463,7 +463,7 @@
       <button class="main-tab" data-tab="tomorrow">📅 Tomorrow</button>
       <button class="main-tab" data-tab="cups">🏆 Cups</button>
       <button class="main-tab" data-tab="uefa">⭐ UEFA</button>
-      <button class="main-tab" data-tab="hot">🔥 Hot Pick</button>
+      <button class="main-tab" data-tab="hot">🔥 Yesterday Hot Pick</button>
       <button class="main-tab" data-tab="overs">⚽ Overs</button>
       <button class="main-tab" data-tab="accas">🎯 Single · Double · Treble</button>
       <button class="main-tab" data-tab="leaderboard">🏅 Leaderboard</button>
@@ -790,7 +790,7 @@ function renderMatch(m) {
   html += '<h3>Match markets &amp; prediction</h3>';
   html += '<div class="market-summary">';
   const summaryItems = [
-    ['Expected goals', bb.exp_goals != null ? Number(bb.exp_goals).toFixed(2) : '—'],
+    ['Avg expected total goals', bb.exp_goals != null ? Number(bb.exp_goals).toFixed(2) : '—'],
     ['Home goals', bb.exp_home != null ? Number(bb.exp_home).toFixed(2) : '—'],
     ['Away goals', bb.exp_away != null ? Number(bb.exp_away).toFixed(2) : '—'],
     ['Expected corners', bb.expected_corners != null ? Number(bb.expected_corners).toFixed(1) : 'No data'],
@@ -799,7 +799,8 @@ function renderMatch(m) {
   summaryItems.forEach(x => { html += '<div class="market-metric"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
   html += '</div>';
   if (bb.scoreline || bb.suggested_scoreline) {
-    html += '<div class="scoreline-box"><div class="lbl">Most likely exact score (independent score model)</div><div class="val">' + (bb.scoreline || bb.suggested_scoreline) + '</div></div>';
+    const scoreProb = bb.scoreline_probability_pct != null ? ' · ' + Number(bb.scoreline_probability_pct).toFixed(1) + '% individual probability' : '';
+    html += '<div class="scoreline-box"><div class="lbl">Highest-probability exact score</div><div class="val">' + (bb.scoreline || bb.suggested_scoreline) + scoreProb + '</div><div class="meta">Expected goals are averages; this is the most likely single scoreline, not a certainty.</div></div>';
   } else {
     html += '<div class="market-empty">Suggested score unavailable — insufficient historical goal data.</div>';
   }
@@ -1093,44 +1094,21 @@ function botStyle(name) {
 }
 
 function collectBotTips(botName) {
+  // Daily leaderboard drill-down is deliberately limited to the same settled day.
   const hist = ((leaderboardData || {}).history || {})[botName] || [];
-  if (hist.length) {
-    return hist.map(t => ({
-      date: t.date,
-      league: t.league,
-      match: t.match,
-      pick: t.pick,
-      conf: t.conf,
-      odds: t.odds,
-      won: t.won,
-      ft: t.ft,
-      outcome: t.outcome,
-      pnl: t.pnl,
-      settled: true,
-    }));
-  }
-  const out = [];
-  const data = todayData;
-  if (!data) return out;
-  (data.leagues || []).forEach(lg => {
-    (lg.matches || []).forEach(m => {
-      (m.tips || []).forEach(t => {
-        if (t.bot === botName) {
-          out.push({
-            date: data.date || "",
-            league: lg.name,
-            match: m.name,
-            pick: t.pick_label || t.pick,
-            conf: t.conf,
-            odds: t.odds,
-            settled: false,
-            reason: t.reason || "",
-          });
-        }
-      });
-    });
-  });
-  return out;
+  return hist.map(t => ({
+    date: t.date,
+    league: t.league,
+    match: t.match,
+    pick: t.pick,
+    conf: t.conf,
+    odds: t.odds,
+    won: t.won,
+    ft: t.ft,
+    outcome: t.outcome,
+    pnl: t.pnl,
+    settled: true,
+  }));
 }
 
 function renderBotWeek(botName) {
@@ -1212,6 +1190,10 @@ function renderLeaderboard(lb) {
   if (!lb || !lb.bots || !Object.keys(lb.bots).length) {
     return '<p class="empty">Leaderboard fills after evening results settle.</p>';
   }
+  const totalSettled = Object.values(lb.bots).reduce((n, s) => n + (s.tips || 0), 0);
+  if (!totalSettled && !(lb.hot_pick && lb.hot_pick.tips)) {
+    return '<div class="section-title">Yesterday’s leaderboard</div><p class="empty">No settled picks recorded for ' + escapeHtml(lb.report_date || 'yesterday') + '.</p>';
+  }
   const rows = Object.entries(lb.bots).map(([name, s]) => ({
     name,
     tips: s.tips || 0,
@@ -1260,7 +1242,7 @@ function renderLeaderboard(lb) {
     html += '<div class="sub">MatchMind day hot pick · £1 stakes</div></div>';
   }
 
-  html += '<p class="sub" style="margin:0.2rem 0 0.75rem;color:var(--muted)">Showing: All time · Updated ' +
+  html += '<p class="sub" style="margin:0.2rem 0 0.75rem;color:var(--muted)">Showing: Yesterday only (' + (lb.report_date || 'date unavailable') + ') · Updated ' +
     (lb.updated_at || "").replace("T", " ").slice(0, 19) +
     (lb.last_settled ? " · Last settled " + lb.last_settled : "") +
     " · Win tips £1 · Click a bot or Hot Pick for history</p>";
@@ -1285,6 +1267,16 @@ function renderLeaderboard(lb) {
   });
   html += '</tbody></table></div>';
   html += '<p class="stat-note" style="margin-top:0.75rem">Win % = settled tips won · ROI = profit / stake at £1 · Style = how that bot tends to tip</p>';
+  const perf = (lb && lb.performance && lb.performance.periods) ? lb.performance.periods.last_30_days : null;
+  if (perf && perf.tips) {
+    html += '<div class="section-title" style="margin-top:1.1rem">Rolling 30-day performance</div>';
+    html += '<div class="lb-stats-row">';
+    html += '<div><div class="n">' + perf.tips + '</div><div class="l">Settled picks</div></div>';
+    html += '<div><div class="n">' + perf.win_pct + '%</div><div class="l">Win rate</div></div>';
+    html += '<div><div class="n ' + (perf.roi_pct >= 0 ? 'pos' : 'neg') + '">' + (perf.roi_pct >= 0 ? '+' : '') + perf.roi_pct + '%</div><div class="l">ROI</div></div>';
+    html += '<div><div class="n ' + (perf.pnl_units >= 0 ? 'pos' : 'neg') + '">' + (perf.pnl_units >= 0 ? '+' : '') + perf.pnl_units.toFixed(2) + '</div><div class="l">£1-stake P&amp;L</div></div>';
+    html += '</div><p class="stat-note">Rolling 30 days ending ' + (lb.performance.as_of || lb.report_date || '') + '. Odds coverage: ' + perf.odds_coverage_pct + '%. This is a tracking measure, not a claim of future returns.</p>';
+  }
   return html;
 }
 
@@ -1470,22 +1462,22 @@ function renderOvers(data) {
   return html;
 }
 
-function renderHotPicks(data) {
-  const list = (data && data.hot_picks) || [];
-  if (!list.length) return '<p class="empty">No hot picks today — bots were split or confidence was low.</p>';
-  let html = '<div class="section-title">🔥 Hot picks of the day</div>';
-  html += '<p class="hint">Best consensus tip of the day · not advice</p>';
+function renderHotPicks(lb) {
+  const list = (lb && lb.history && lb.history.HotPick) || [];
+  const day = (lb && lb.report_date) || "yesterday";
+  if (!list.length) return '<div class="section-title">Yesterday’s Hot Pick result</div><p class="empty">No settled Hot Pick was recorded for ' + escapeHtml(day) + '.</p>';
+  let html = '<div class="section-title">🔥 Yesterday’s Hot Pick result</div>';
+  html += '<p class="hint">Settled picks only · ' + escapeHtml(day) + ' · £1 level stake · not advice</p>';
   list.forEach((h, i) => {
+    const won = !!h.won;
     html += '<div class="pick-card' + (i === 0 ? ' hot' : '') + '">';
-    if (i === 0) html += '<div class="meta" style="color:var(--gold)">Top hot pick</div>';
-    html += '<div class="title">' + (h.kickoff || "") + " · " + (h.league || "") + '</div>';
-    html += '<div class="title" style="margin-top:0.15rem">' + (h.match || "") + '</div>';
-    html += '<div class="pick">' + (h.pick_label || "") + '</div>';
-    html += '<div class="meta">' + (h.bot_count || 0) + ' bots · ' + (h.avg_conf || "") + '% conf' +
-      (h.strength ? " · " + h.strength : "") +
-      (h.scoreline ? " · scoreline " + h.scoreline : "") + '</div>';
-    if (h.odds != null) html += '<div class="odds-pill">@ ' + h.odds + '</div>';
-    html += '</div>';
+    html += '<div class="meta" style="color:' + (won ? 'var(--green)' : 'var(--red)') + '">' + (won ? 'WON' : 'LOST') + '</div>';
+    html += '<div class="title">' + escapeHtml(h.league || "") + '</div>';
+    html += '<div class="title" style="margin-top:0.15rem">' + escapeHtml(h.match || "") + '</div>';
+    html += '<div class="pick">' + escapeHtml(h.pick || "") + '</div>';
+    html += '<div class="meta">Full time: ' + escapeHtml(h.ft || "Result unavailable") +
+      (h.odds != null ? ' · Odds ' + escapeHtml(String(h.odds)) : '') + '</div>';
+  html += '</div>';
   });
   return html;
 }
@@ -1547,7 +1539,7 @@ function render() {
   }
   if (currentTab === "hot") {
     hint.style.display = "none";
-    el.innerHTML = renderHotPicks(todayData);
+    el.innerHTML = renderHotPicks(leaderboardData);
     return;
   }
   if (currentTab === "accas") {
