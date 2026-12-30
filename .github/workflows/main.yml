@@ -44,8 +44,8 @@ jobs:
 
       - name: Test prediction market models
         run: |
-          python -m unittest -v test_market_models.py
-          python -m py_compile generate_tips.py market_models.py backtest_models.py
+          python -m unittest -v test_market_models.py test_team_aliases.py test_daily_leaderboard.py test_betting_performance.py
+          python -m py_compile generate_tips.py market_models.py backtest_models.py settle_tips.py
 
       - name: Decide mode
         id: mode
